@@ -90,7 +90,7 @@
    person is naturally framed without pushing into the header. */
 @media (max-width: 1023px) {
   :root {
-    --hero-portrait-y: -200px;
+    --hero-portrait-y: -300px;
     --hero-portrait-scale: 1.12;
     --hero-portrait-width: min(92vw, 420px);
     --hero-portrait-max-width: 420px;
