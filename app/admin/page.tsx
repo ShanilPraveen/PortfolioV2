@@ -19,9 +19,10 @@ import { Project, Blog, Memory } from '@/types';
 import ProjectModal from '@/components/ProjectModal';
 import BlogModal from '@/components/BlogModal';
 import MemoryModal from '@/components/MemoryModal';
+import AdminPublications from '@/components/AdminPublications';
 import { useSettings } from '@/context/SiteSettingsContext';
 
-type Tab = 'projects' | 'blogs' | 'memories';
+type Tab = 'projects' | 'blogs' | 'memories' | 'publications';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -37,6 +38,8 @@ export default function AdminPage() {
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
   const [activeTab, setActiveTab] = useState<Tab>('projects');
+  const [hasOpenedPublications, setHasOpenedPublications] = useState(false);
+  const [publicationCount, setPublicationCount] = useState<number | null>(null);
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [showBlogModal, setShowBlogModal] = useState(false);
   const [showMemoryModal, setShowMemoryModal] = useState(false);
@@ -328,7 +331,7 @@ export default function AdminPage() {
 
         {/* ── Tabs ── */}
         <div className="rounded-2xl border border-white/5 bg-[#0d1424] overflow-hidden">
-          <div className="flex border-b border-white/5">
+          <div className="flex overflow-x-auto border-b border-white/5">
             <button
               onClick={() => setActiveTab('projects')}
               className={`flex-1 py-4 px-3 sm:px-6 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-200 ${
@@ -358,6 +361,21 @@ export default function AdminPage() {
               }`}
             >
               <FiImage size={15} /> Memories ({memories.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setHasOpenedPublications(true);
+                setActiveTab('publications');
+              }}
+              className={`flex flex-1 shrink-0 items-center justify-center gap-2 px-3 py-4 text-xs font-semibold transition-colors duration-200 sm:px-6 sm:text-sm ${
+                activeTab === 'publications'
+                  ? 'border-b-2 border-indigo-500 bg-indigo-500/5 text-indigo-400'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <FiBookOpen size={15} aria-hidden="true" />
+              Publications{publicationCount !== null && ` (${publicationCount})`}
             </button>
           </div>
 
@@ -509,6 +527,11 @@ export default function AdminPage() {
                 </motion.div>
               )}
             </AnimatePresence>
+            {hasOpenedPublications && (
+              <div hidden={activeTab !== 'publications'}>
+                <AdminPublications onCountChange={setPublicationCount} />
+              </div>
+            )}
           </div>
         </div>
       </div>
