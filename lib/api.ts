@@ -1,7 +1,41 @@
 import { Project, Blog, SiteSettings, Memory } from '@/types';
+import type { Publication, PublicationInput } from '@/types';
 
 // All API routes are in the same Next.js app — no need for a full URL
 const API_BASE_URL = '/api';
+
+export async function fetchPublications(signal?: AbortSignal): Promise<Publication[]> {
+  const response = await fetch(`${API_BASE_URL}/publications`, { cache: 'no-store', signal });
+  if (!response.ok) throw new Error('Failed to load publications.');
+  return response.json();
+}
+
+async function writePublication(path: string, init: RequestInit, fallback: string) {
+  const token = localStorage.getItem('token');
+  if (!token) throw new Error('Sign in to manage publications.');
+
+  const headers = new Headers(init.headers);
+  headers.set('Authorization', `Bearer ${token}`);
+  const response = await fetch(`${API_BASE_URL}/publications${path}`, { ...init, headers });
+  if (!response.ok) {
+    const data = await response.json().catch(() => null);
+    throw new Error(data?.error || fallback);
+  }
+  return response;
+}
+
+export async function addPublication(input: PublicationInput): Promise<Publication> {
+  const response = await writePublication('', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  }, 'Failed to add publication.');
+  return response.json();
+}
+
+export async function deletePublication(id: string): Promise<void> {
+  await writePublication(`/${encodeURIComponent(id)}`, { method: 'DELETE' }, 'Failed to delete publication.');
+}
 
 // ─── Auth ────────────────────────────────────────────────────────────────────
 
