@@ -53,7 +53,7 @@ export default function PublicationsPage() {
           </p>
         </motion.div>
 
-        <div className="mx-auto w-full max-w-4xl">
+        <div className="mx-auto w-full max-w-4xl lg:max-w-5xl">
           {list.status === 'loading' && (
             <p role="status" className="rounded-2xl border border-white/5 bg-[#0d1424] px-5 py-10 text-center text-slate-400">
               Loading publications…

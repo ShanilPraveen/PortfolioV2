@@ -22,7 +22,7 @@ export default function PublicationCard({ publication }: { publication: Publicat
       <p className="mt-3 max-w-full rounded-lg border border-indigo-400/20 bg-indigo-500/10 px-3 py-1.5 text-sm font-medium text-indigo-200 wrap-anywhere w-fit">
         {publication.venue}
       </p>
-      <p className="mt-5 max-w-[70ch] text-sm leading-relaxed whitespace-pre-line text-slate-400 wrap-anywhere sm:text-base">
+      <p className="mt-5 text-sm leading-relaxed whitespace-pre-line text-slate-400 wrap-anywhere sm:text-base">
         {publication.description}
       </p>
       <div className="mt-5 border-t border-white/10 pt-3">
