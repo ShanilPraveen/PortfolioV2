@@ -46,10 +46,10 @@ export default function PublicationsPage() {
           </div>
           <p className="text-indigo-400 text-sm font-semibold uppercase tracking-widest">Publications</p>
           <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
-            Explore My <span className="gradient-text">Publications</span>
+            Explore My <span className="gradient-text">Research & Publications</span>
           </h1>
           <p className="text-slate-400 text-base max-w-xl mx-auto leading-relaxed">
-            A collection of research papers I&apos;ve authored or co-authored, with a short overview and a link to each paper.
+            A collection of research papers I&apos;ve authored or co-authored - driven by curiosity, innovation, and a passion for solving real-world problems.
           </p>
         </motion.div>
 
