@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import { FaFileAlt } from 'react-icons/fa';
 import PublicationCard from '@/components/PublicationCard';
 import { fetchPublications } from '@/lib/api';
 import type { Publication } from '@/types';
@@ -24,15 +26,28 @@ export default function PublicationsPage() {
   }, [attempt]);
 
   return (
-    <div className="relative min-h-screen py-16 sm:py-20">
+    <div className="relative min-h-screen overflow-hidden py-20">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.13),transparent_70%)]"
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(99,102,241,0.07) 0%, transparent 60%)' }}
       />
-      <div className="container-content relative">
-        <h1 className="font-display mb-10 text-center text-4xl font-bold tracking-tight sm:mb-14 sm:text-5xl">
-          <span className="gradient-text">Publications</span>
-        </h1>
+      <div className="container-content relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, ease: 'easeOut' }}
+          className="mb-14 space-y-4 text-center"
+        >
+          <div className="flex justify-center">
+            <div className="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg shadow-indigo-500/25">
+              <FaFileAlt size={22} className="text-white" aria-hidden="true" />
+            </div>
+          </div>
+          <h1 className="text-4xl font-extrabold text-white sm:text-5xl">
+            <span className="gradient-text">Publications</span>
+          </h1>
+        </motion.div>
 
         <div className="mx-auto w-full max-w-4xl">
           {list.status === 'loading' && (
@@ -57,9 +72,10 @@ export default function PublicationsPage() {
           )}
           {list.status === 'ready' && (
             list.publications.length === 0 ? (
-              <p className="rounded-2xl border border-white/5 bg-[#0d1424] px-5 py-10 text-center text-slate-400">
-                No publications yet.
-              </p>
+              <div className="py-24 text-center text-slate-500">
+                <FaFileAlt size={40} className="mx-auto mb-4 text-slate-600" aria-hidden="true" />
+                <p className="text-lg">No publications yet.</p>
+              </div>
             ) : (
               <ul className="space-y-5 sm:space-y-6">
                 {list.publications.map((publication) => (

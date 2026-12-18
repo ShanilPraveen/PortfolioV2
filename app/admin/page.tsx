@@ -8,6 +8,7 @@ import {
   FiTrash2,
   FiFolder,
   FiBookOpen,
+  FiFileText,
   FiImage,
   FiLogOut,
   FiEye,
@@ -368,13 +369,13 @@ export default function AdminPage() {
                 setHasOpenedPublications(true);
                 setActiveTab('publications');
               }}
-              className={`flex flex-1 shrink-0 items-center justify-center gap-2 px-3 py-4 text-xs font-semibold transition-colors duration-200 sm:px-6 sm:text-sm ${
+              className={`flex-1 shrink-0 py-4 px-3 sm:px-6 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-200 ${
                 activeTab === 'publications'
-                  ? 'border-b-2 border-indigo-500 bg-indigo-500/5 text-indigo-400'
+                  ? 'text-indigo-400 border-b-2 border-indigo-500 bg-indigo-500/5'
                   : 'text-slate-500 hover:text-slate-300'
               }`}
             >
-              <FiBookOpen size={15} aria-hidden="true" />
+              <FiFileText size={15} aria-hidden="true" />
               Publications{publicationCount !== null && ` (${publicationCount})`}
             </button>
           </div>
