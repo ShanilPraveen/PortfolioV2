@@ -44,9 +44,13 @@ export default function PublicationsPage() {
               <FaFileAlt size={22} className="text-white" aria-hidden="true" />
             </div>
           </div>
-          <h1 className="text-4xl font-extrabold text-white sm:text-5xl">
-            <span className="gradient-text">Publications</span>
+          <p className="text-indigo-400 text-sm font-semibold uppercase tracking-widest">Publications</p>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-white">
+            Explore My <span className="gradient-text">Publications</span>
           </h1>
+          <p className="text-slate-400 text-base max-w-xl mx-auto leading-relaxed">
+            A collection of research papers I&apos;ve authored or co-authored, with a short overview and a link to each paper.
+          </p>
         </motion.div>
 
         <div className="mx-auto w-full max-w-4xl">
