@@ -30,3 +30,15 @@ export interface Memory {
   createdAt?: string;
 }
 
+export interface PublicationInput {
+  title: string;
+  authors: string[];
+  venue: string;
+  link: string;
+  description: string;
+}
+
+export interface Publication extends PublicationInput {
+  _id: string;
+}
+

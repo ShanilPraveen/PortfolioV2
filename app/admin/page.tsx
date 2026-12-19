@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'motion/react';
@@ -8,6 +8,7 @@ import {
   FiTrash2,
   FiFolder,
   FiBookOpen,
+  FiFileText,
   FiImage,
   FiLogOut,
   FiEye,
@@ -15,13 +16,16 @@ import {
   FiLoader,
 } from 'react-icons/fi';
 import { fetchProjects, fetchBlogs, fetchMemories, deleteProject, deleteBlog, deleteMemory } from '@/lib/api';
+import { fetchPublications, deletePublication } from '@/lib/api';
 import { Project, Blog, Memory } from '@/types';
+import type { Publication } from '@/types';
 import ProjectModal from '@/components/ProjectModal';
 import BlogModal from '@/components/BlogModal';
 import MemoryModal from '@/components/MemoryModal';
+import PublicationModal from '@/components/PublicationModal';
 import { useSettings } from '@/context/SiteSettingsContext';
 
-type Tab = 'projects' | 'blogs' | 'memories';
+type Tab = 'projects' | 'blogs' | 'memories' | 'publications';
 
 export default function AdminPage() {
   const router = useRouter();
@@ -36,10 +40,15 @@ export default function AdminPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [blogs, setBlogs] = useState<Blog[]>([]);
   const [memories, setMemories] = useState<Memory[]>([]);
+  const [publications, setPublications] = useState<Publication[]>([]);
+  const [publicationsLoading, setPublicationsLoading] = useState(true);
+  const [publicationsError, setPublicationsError] = useState<string | null>(null);
+  const publicationsRequest = useRef<AbortController | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>('projects');
   const [showProjectModal, setShowProjectModal] = useState(false);
   const [showBlogModal, setShowBlogModal] = useState(false);
   const [showMemoryModal, setShowMemoryModal] = useState(false);
+  const [showPublicationModal, setShowPublicationModal] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // ── Auth guard ──
@@ -61,6 +70,22 @@ export default function AdminPage() {
   const refreshProjects = () => fetchProjects().then(setProjects);
   const refreshBlogs = () => fetchBlogs().then(setBlogs);
   const refreshMemories = () => fetchMemories().then(setMemories);
+  const refreshPublications = useCallback(() => {
+    publicationsRequest.current?.abort();
+    const request = new AbortController();
+    publicationsRequest.current = request;
+    return fetchPublications(request.signal).then((items) => {
+      if (request.signal.aborted) return;
+      setPublications(items);
+      setPublicationsError(null);
+    }).catch((err) => {
+      if (!request.signal.aborted) {
+        setPublicationsError(err instanceof Error ? err.message : 'Failed to load publications.');
+      }
+    }).finally(() => {
+      if (!request.signal.aborted) setPublicationsLoading(false);
+    });
+  }, []);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -68,6 +93,12 @@ export default function AdminPage() {
     refreshBlogs();
     refreshMemories();
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    void refreshPublications();
+    return () => publicationsRequest.current?.abort();
+  }, [isAuthenticated, refreshPublications]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
@@ -146,6 +177,28 @@ export default function AdminPage() {
     refreshMemories();
   };
 
+  const handleDeletePublication = async (id: string) => {
+    setDeletingId(id);
+    setActionError(null);
+    try {
+      await deletePublication(id);
+      setPublications((prev) => prev.filter((publication) => publication._id !== id));
+      await refreshPublications();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete publication.';
+      setActionError(msg);
+      setTimeout(() => setActionError(null), 5000);
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handlePublicationAdded = (newPublication: Publication) => {
+    setActionError(null);
+    setPublications((prev) => [newPublication, ...prev]);
+    void refreshPublications();
+  };
+
   const handleToggleBlogs = async () => {
     if (settingsLoading || isUpdatingSettings) return;
     setIsUpdatingSettings(true);
@@ -219,7 +272,7 @@ export default function AdminPage() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1, duration: 0.4 }}
-          className="flex flex-col sm:flex-row gap-4 mb-10"
+          className="flex flex-col sm:flex-row sm:flex-wrap gap-4 mb-10"
         >
           <button
             onClick={() => setShowProjectModal(true)}
@@ -244,6 +297,15 @@ export default function AdminPage() {
                        shadow-lg shadow-purple-500/20 hover:shadow-purple-500/40 transition-shadow duration-300"
           >
             <FiPlusCircle size={16} /> Upload Memory
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowPublicationModal(true)}
+            className="shimmer-btn flex-1 sm:flex-none inline-flex items-center justify-center gap-2 py-3 px-6 rounded-xl
+                       bg-gradient-to-r from-indigo-500 to-cyan-500 text-white font-semibold text-sm
+                       shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-shadow duration-300"
+          >
+            <FiPlusCircle size={16} aria-hidden="true" /> Add Publication
           </button>
         </motion.div>
 
@@ -328,7 +390,7 @@ export default function AdminPage() {
 
         {/* ── Tabs ── */}
         <div className="rounded-2xl border border-white/5 bg-[#0d1424] overflow-hidden">
-          <div className="flex border-b border-white/5">
+          <div className="flex overflow-x-auto border-b border-white/5">
             <button
               onClick={() => setActiveTab('projects')}
               className={`flex-1 py-4 px-3 sm:px-6 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-200 ${
@@ -358,6 +420,18 @@ export default function AdminPage() {
               }`}
             >
               <FiImage size={15} /> Memories ({memories.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('publications')}
+              className={`flex-1 shrink-0 py-4 px-3 sm:px-6 text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors duration-200 ${
+                activeTab === 'publications'
+                  ? 'text-indigo-400 border-b-2 border-indigo-500 bg-indigo-500/5'
+                  : 'text-slate-500 hover:text-slate-300'
+              }`}
+            >
+              <FiFileText size={15} aria-hidden="true" />
+              Publications ({publications.length})
             </button>
           </div>
 
@@ -508,6 +582,57 @@ export default function AdminPage() {
                   )}
                 </motion.div>
               )}
+              {activeTab === 'publications' && (
+                <motion.div
+                  key="publications-tab"
+                  variants={containerVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit={{ opacity: 0 }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
+                >
+                  {publicationsLoading && (
+                    <p role="status" className="text-slate-500 col-span-full text-center py-16">Loading publications…</p>
+                  )}
+                  {publicationsError && (
+                    <div className="col-span-full text-center py-6">
+                      <p role="alert" className="text-red-300 text-sm">{publicationsError}</p>
+                      <button type="button" onClick={() => void refreshPublications()} className="mt-2 text-indigo-300 text-sm underline">
+                        Try again
+                      </button>
+                    </div>
+                  )}
+                  {!publicationsLoading && !publicationsError && publications.length === 0 && (
+                    <p className="text-slate-500 col-span-full text-center py-16">
+                      No publications found. Add your first publication!
+                    </p>
+                  )}
+                  {publications.map((publication) => (
+                    <motion.div
+                      key={publication._id}
+                      variants={itemVariants}
+                      className="rounded-xl border border-white/5 bg-white/[0.02] overflow-hidden hover:border-indigo-500/25 transition-colors duration-300"
+                    >
+                      <div className="p-4 wrap-anywhere">
+                        <h3 className="text-white font-semibold text-base">{publication.title}</h3>
+                        <p className="text-slate-400 text-sm mt-1.5 line-clamp-2">{publication.authors.join(', ')}</p>
+                        <p className="text-indigo-300 text-sm mt-1.5 line-clamp-2">{publication.venue}</p>
+                        <div className="flex justify-end mt-3">
+                          <button
+                            type="button"
+                            onClick={() => handleDeletePublication(publication._id)}
+                            disabled={deletingId === publication._id}
+                            className="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg transition-colors duration-200 disabled:opacity-40"
+                            aria-label={`Delete ${publication.title}`}
+                          >
+                            <FiTrash2 size={15} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </motion.div>
+              )}
             </AnimatePresence>
           </div>
         </div>
@@ -528,6 +653,11 @@ export default function AdminPage() {
         isOpen={showMemoryModal}
         onClose={() => setShowMemoryModal(false)}
         onMemoryAdded={handleMemoryAdded}
+      />
+      <PublicationModal
+        isOpen={showPublicationModal}
+        onClose={() => setShowPublicationModal(false)}
+        onPublicationAdded={handlePublicationAdded}
       />
     </div>
   );

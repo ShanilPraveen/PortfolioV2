@@ -12,6 +12,7 @@ const navLinks = [
   { label: 'About',    href: '/about' },
   { label: 'Projects', href: '/projects' },
   { label: 'Blogs',    href: '/blogs' },
+  { label: 'Publications', href: '/publications' },
   { label: 'Contact',  href: '/contact' },
 ];
 
@@ -161,7 +162,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[60] bg-[#030712]/95 backdrop-blur-2xl flex flex-col"
+            className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-[#030712]/95 backdrop-blur-2xl"
           >
             {/* Close button */}
             <div className="flex justify-end p-6">
@@ -175,7 +176,7 @@ export default function Navbar() {
             </div>
 
             {/* Links */}
-            <nav className="flex flex-col items-center justify-center flex-1 gap-2 pb-20">
+            <nav className="flex flex-col items-center justify-center flex-[1_0_auto] gap-2 pb-20">
               {visibleLinks.map(({ label, href }, i) => {
                 const isActive = pathname === href;
                 return (
