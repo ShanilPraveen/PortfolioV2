@@ -95,7 +95,11 @@ export default function Blogs() {
           <CardMarquee
             items={blogs}
             getKey={(b) => b._id}
-            renderCard={(b) => <BlogCard blog={b} />}
+            renderCard={(blog) => (
+              <Link href={`/blogs?blog=${encodeURIComponent(blog._id)}`} className="block h-full">
+                <BlogCard blog={blog} />
+              </Link>
+            )}
           />
         )}
 

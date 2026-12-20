@@ -25,7 +25,9 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     fetchProjects().then((data) => {
+      const id = new URLSearchParams(window.location.search).get('project');
       setProjects(data);
+      if (id) setSelectedProject(data.find((project) => project._id === id) ?? null);
       setLoading(false);
     });
   }, []);
@@ -108,7 +110,14 @@ export default function ProjectsPage() {
 
       <ProjectDetailModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={() => {
+          setSelectedProject(null);
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('project')) {
+            url.searchParams.delete('project');
+            window.history.replaceState(null, '', url);
+          }
+        }}
       />
     </div>
   );

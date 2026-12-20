@@ -23,6 +23,7 @@ export default function BlogsPage() {
   const router = useRouter();
   const { blogsVisible, loading: settingsLoading } = useSettings();
   const [blogs, setBlogs] = useState<Blog[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -33,11 +34,18 @@ export default function BlogsPage() {
 
     if (!settingsLoading && blogsVisible) {
       fetchBlogs().then((data) => {
+        setSelectedId(new URLSearchParams(window.location.search).get('blog'));
         setBlogs(data);
         setLoading(false);
       });
     }
   }, [settingsLoading, blogsVisible, router]);
+
+  useEffect(() => {
+    if (selectedId) {
+      document.getElementById(`blog-${selectedId}`)?.scrollIntoView({ block: 'start' });
+    }
+  }, [selectedId]);
 
   // If blogs are disabled, return null while redirecting
   if (!settingsLoading && !blogsVisible) {
@@ -108,8 +116,13 @@ export default function BlogsPage() {
             className="grid grid-cols-1 md:grid-cols-2 gap-6"
           >
             {blogs.map((blog) => (
-              <motion.div key={blog._id} variants={cardVariants}>
-                <BlogCard blog={blog} />
+              <motion.div
+                key={blog._id}
+                id={`blog-${blog._id}`}
+                className={blog._id === selectedId ? 'scroll-mt-24 rounded-2xl ring-1 ring-cyan-400/50' : undefined}
+                variants={cardVariants}
+              >
+                <BlogCard blog={blog} expanded={blog._id === selectedId} />
               </motion.div>
             ))}
           </motion.div>
