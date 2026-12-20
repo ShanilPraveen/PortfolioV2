@@ -1,4 +1,5 @@
 'use client';
+import ContourBackground from '@/components/ContourBackground';
 import { useEffect, useState } from 'react';
 import { motion, Variants } from 'motion/react';
 import { FaLaptopCode } from 'react-icons/fa';
@@ -37,6 +38,7 @@ export default function ProjectsPage() {
         style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(99,102,241,0.07) 0%, transparent 60%)' }}
       />
 
+      <ContourBackground variant="projects" />
       <div className="container-content relative z-10">
         {/* ── Heading ── */}
         <motion.div

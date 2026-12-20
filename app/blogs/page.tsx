@@ -1,4 +1,5 @@
 'use client';
+import ContourBackground from '@/components/ContourBackground';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion, Variants } from 'motion/react';
@@ -51,6 +52,7 @@ export default function BlogsPage() {
         style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(34,211,238,0.06) 0%, transparent 60%)' }}
       />
 
+      <ContourBackground variant="blogs" />
       <div className="container-content relative z-10">
         {/* ── Heading ── */}
         <motion.div

@@ -1,5 +1,6 @@
 'use client';
 
+import ContourBackground from '@/components/ContourBackground';
 import { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { FaFileAlt } from 'react-icons/fa';
@@ -32,6 +33,7 @@ export default function PublicationsPage() {
         className="pointer-events-none absolute inset-0"
         style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(99,102,241,0.07) 0%, transparent 60%)' }}
       />
+      <ContourBackground variant="publications" />
       <div className="container-content relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 24 }}
