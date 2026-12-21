@@ -1,4 +1,5 @@
 'use client';
+import ContourBackground from '@/components/ContourBackground';
 import { useEffect, useState } from 'react';
 import { motion, Variants } from 'motion/react';
 import { FaLaptopCode } from 'react-icons/fa';
@@ -24,7 +25,9 @@ export default function ProjectsPage() {
 
   useEffect(() => {
     fetchProjects().then((data) => {
+      const id = new URLSearchParams(window.location.search).get('project');
       setProjects(data);
+      if (id) setSelectedProject(data.find((project) => project._id === id) ?? null);
       setLoading(false);
     });
   }, []);
@@ -37,6 +40,7 @@ export default function ProjectsPage() {
         style={{ background: 'radial-gradient(ellipse 60% 40% at 50% 0%, rgba(99,102,241,0.07) 0%, transparent 60%)' }}
       />
 
+      <ContourBackground variant="projects" />
       <div className="container-content relative z-10">
         {/* ── Heading ── */}
         <motion.div
@@ -106,7 +110,14 @@ export default function ProjectsPage() {
 
       <ProjectDetailModal
         project={selectedProject}
-        onClose={() => setSelectedProject(null)}
+        onClose={() => {
+          setSelectedProject(null);
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('project')) {
+            url.searchParams.delete('project');
+            window.history.replaceState(null, '', url);
+          }
+        }}
       />
     </div>
   );

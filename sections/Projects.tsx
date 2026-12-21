@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'motion/react';
 import { FaArrowRight } from 'react-icons/fa';
 import { fetchProjects } from '@/lib/api';
@@ -9,6 +10,7 @@ import ProjectCard from '@/components/ProjectCard';
 import CardMarquee from '@/components/CardMarquee';
 
 export default function Projects() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -83,7 +85,12 @@ export default function Projects() {
           <CardMarquee
             items={projects}
             getKey={(p) => p._id}
-            renderCard={(p) => <ProjectCard project={p} />}
+            renderCard={(project) => (
+              <ProjectCard
+                project={project}
+                onClick={() => router.push(`/projects?project=${encodeURIComponent(project._id)}`)}
+              />
+            )}
           />
         )}
 

@@ -7,9 +7,10 @@ import { Blog } from '@/types';
 
 interface BlogCardProps {
   blog: Blog;
+  expanded?: boolean;
 }
 
-export default function BlogCard({ blog }: BlogCardProps) {
+export default function BlogCard({ blog, expanded }: BlogCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
   const [spotlight, setSpotlight] = useState({ x: 0, y: 0, opacity: 0 });
 
@@ -33,7 +34,7 @@ export default function BlogCard({ blog }: BlogCardProps) {
       onMouseLeave={handleMouseLeave}
       whileHover={{ y: -6, scale: 1.01 }}
       transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-      className="relative group h-full flex flex-col rounded-2xl border border-white/5 bg-[#0d1424] overflow-hidden cursor-default"
+      className="relative group h-full flex flex-col rounded-2xl border border-white/5 bg-[#0d1424] overflow-hidden"
       style={{ isolation: 'isolate' }}
     >
       {/* ── Spotlight glow (cyan for blogs) ── */}
@@ -89,13 +90,14 @@ export default function BlogCard({ blog }: BlogCardProps) {
         </h3>
 
         {/* Description */}
-        <p className="text-slate-400 text-sm leading-relaxed line-clamp-3 mt-3">
+        <p className={`text-slate-400 text-sm leading-relaxed mt-3 ${expanded ? 'whitespace-pre-wrap wrap-anywhere' : 'line-clamp-3'}`}>
           {blog.description}
         </p>
 
         {/* Read more indicator */}
         <div
           aria-label={`Read blog post: ${blog.title}`}
+          hidden={expanded}
           className="mt-auto pt-3 flex items-center gap-2 text-sm font-medium text-slate-500 group-hover:text-cyan-400 transition-colors duration-200"
         >
           <FaBookOpen size={13} aria-hidden="true" />
